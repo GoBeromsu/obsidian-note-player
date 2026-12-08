@@ -38,7 +38,7 @@ export interface PlaylistViewState {
 	library: PlaylistTrack[];
 	currentTrack: PlaylistTrack | null;
 	autoplayEnabled: boolean;
-	/** Whether the current track loads playing: after an explicit play, or whenever autoplay is on. */
+	/** Whether the current track loads playing: after an explicit play, or when a track ended on its own with autoplay on. */
 	startPlayback: boolean;
 	playbackState: PlaybackState;
 	repeatMode: RepeatMode;

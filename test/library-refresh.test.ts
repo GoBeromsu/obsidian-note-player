@@ -245,3 +245,56 @@ describe('library refresh ordering', () => {
     expect(published).toEqual([['Song.md']]);
   });
 });
+
+describe('autoplay intent', () => {
+  const manifest = {
+    id: 'note-player', name: 'Note Player', version: '0.9.1',
+    minAppVersion: '1.13.0', description: '', author: '',
+  };
+
+  async function loaded(autoplayEnabled: boolean): Promise<NotePlayerPlugin> {
+    const plugin = new NotePlayerPlugin(new App(), manifest);
+    plugin.settings = { ...DEFAULT_SETTINGS, lastPlaylistPath: 'Mix.md', autoplayEnabled };
+    const [mix, song] = snapshots(['Mix.md']);
+    if (!mix || !song) throw new Error('Missing playlist fixture');
+    vi.mocked(collectNoteSnapshots).mockReturnValue([
+      mix,
+      song,
+      { ...song, path: 'Song 2.md', basename: 'Song 2', frontmatter: { type: 'music', source: 'https://youtu.be/9bZkp7q19f0' } },
+    ]);
+    vi.mocked(collectBaseConfigs).mockResolvedValue(new Map());
+    await plugin.refresh();
+    return plugin;
+  }
+
+  it.each([true, false])('a track that ends on its own starts the next one only when autoplay is %s', async (autoplay) => {
+    const plugin = await loaded(autoplay);
+    const queue = plugin.getState().queue.map((track) => track.path);
+    expect(queue).toHaveLength(2);
+    await plugin.playTrack(queue[0]!);
+
+    await plugin.playNext(false);
+
+    expect(plugin.getState().currentTrack?.path).toBe(queue[1]);
+    expect(plugin.getState().startPlayback).toBe(autoplay);
+  });
+
+  it('a manual Next always plays, even with autoplay off', async () => {
+    const plugin = await loaded(false);
+    const queue = plugin.getState().queue.map((track) => track.path);
+    await plugin.playTrack(queue[0]!);
+    await plugin.playNext();
+    expect(plugin.getState().startPlayback).toBe(true);
+  });
+
+  it('autoplay does not start a track that was only added', async () => {
+    const plugin = await loaded(true);
+    const playlists = (plugin as unknown as { playlists: { addTracks: (...args: unknown[]) => Promise<void> } }).playlists;
+    vi.spyOn(playlists, 'addTracks').mockResolvedValue(undefined);
+
+    await plugin.addTrackToPlaylist('Song.md');
+
+    expect(plugin.getState().currentTrack?.path).toBe('Song.md');
+    expect(plugin.getState().startPlayback).toBe(false);
+  });
+});
