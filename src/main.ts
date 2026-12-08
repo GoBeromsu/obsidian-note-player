@@ -210,7 +210,7 @@ export default class NotePlayerPlugin extends Plugin implements PlaylistViewHost
       library: this.library.tracks.map(toPlaylistTrack),
       currentTrack,
       autoplayEnabled: this.settings.autoplayEnabled,
-      startPlayback: this.playIntent || this.settings.autoplayEnabled,
+      startPlayback: this.playIntent,
       playbackState: this.viewPlaybackState,
       repeatMode: this.settings.repeatMode,
       turntableSounds: this.settings.turntableSounds,
@@ -321,11 +321,11 @@ export default class NotePlayerPlugin extends Plugin implements PlaylistViewHost
     return Promise.resolve();
   }
 
-  /** `explicit` is false when a track ends on its own, so autoplay alone decides whether the next one starts. */
+  /** `explicit` is false when a track ends on its own; then autoplay decides whether the next one starts. */
   playNext(explicit = true): Promise<void> {
     if (this.playback.next(this.currentQueue())) {
       this.playlists.playingPlaylistPath ??= this.selectedPlaylist()?.path ?? null;
-      this.playIntent = explicit;
+      this.playIntent = explicit || this.settings.autoplayEnabled;
       this.notifyChange();
       void this.prefetchNext();
     }

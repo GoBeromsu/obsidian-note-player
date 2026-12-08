@@ -55,7 +55,7 @@ export class NotePlayerView extends ItemView {
 	private progressIntervalId: number | null = null;
 	private subtitleEl: HTMLElement | null = null;
 	private unavailableShown: string | null = null;
-	private subtitleParts = { artist: '', state: '' };
+	private subtitleArtist = '';
 	private wave: { videoId: string; ui: WaveformProgress } | null = null;
 	private isRendering = false;
 	private readonly sound = new TurntableSound(
@@ -336,7 +336,7 @@ export class NotePlayerView extends ItemView {
 			else if (phase === 'missing') this.playerSurface.onNeedSetup?.();
 		};
 		this.subtitleEl.addEventListener('click', activate);
-		this.subtitleParts = { artist: current.artist ?? '', state: state.autoplayEnabled ? 'Autoplay on' : 'Autoplay off' };
+		this.subtitleArtist = current.artist ?? '';
 		this.showPhase(this.playerSurface.phase);
 
 		const controls = summary.createDiv({ cls: 'onp-control-row onp-player-controls' });
@@ -362,7 +362,7 @@ export class NotePlayerView extends ItemView {
 		}, { iconOnly: true }));
 		extras.appendChild(createActionButton(
 			state.autoplayEnabled ? 'Disable autoplay' : 'Enable autoplay',
-			state.autoplayEnabled ? 'radio' : 'circle',
+			'list-end',
 			() => {
 				void this.toggleAutoplay(state.autoplayEnabled);
 			},
@@ -418,14 +418,9 @@ export class NotePlayerView extends ItemView {
 		} else if (busy) {
 			el.setText(busyLabel(phase, this.playerSurface.downloadPercent));
 		} else {
-			const { artist, state } = this.subtitleParts;
 			el.empty();
-			if (artist) {
-				el.createSpan({ cls: 'onp-subtitle-artist', text: artist, attr: { title: artist } });
-				el.createSpan({ cls: 'onp-subtitle-state', text: state });
-			} else {
-				el.createSpan({ cls: 'onp-subtitle-state', text: state });
-			}
+			const artist = this.subtitleArtist;
+			if (artist) el.createSpan({ cls: 'onp-subtitle-artist', text: artist, attr: { title: artist } });
 		}
 	}
 
