@@ -95,6 +95,8 @@ export class PlayerSurface {
 
 	setRepeatMode(mode: RepeatMode): void {
 		this.repeatMode = mode;
+		// A looping element fires no pause/ended between laps, so the arm stays down and no next-track logic runs.
+		if (this.audioElement) this.audioElement.loop = mode === 'one';
 	}
 
 	async render(track: PlaylistTrack, autoplayEnabled: boolean): Promise<void> {
@@ -483,13 +485,9 @@ export class PlayerSurface {
 		this.audioElement?.remove();
 
 		const audio = new Audio(url);
+		audio.loop = this.repeatMode === 'one';
 		audio.addEventListener('ended', () => {
 			if (this.suppressCallbacks || audio !== this.audioElement) return;
-			if (this.repeatMode === 'one') {
-				audio.currentTime = 0;
-				void audio.play();
-				return;
-			}
 			this.emit('paused');
 			void this.onEnded();
 		});
