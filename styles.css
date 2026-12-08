@@ -398,6 +398,7 @@
 .onp-track-subtitle {
 	display: flex;
 	min-width: 0;
+	min-height: 1lh;
 }
 
 .onp-subtitle-artist {
@@ -407,30 +408,8 @@
 	white-space: nowrap;
 }
 
-.onp-subtitle-state {
-	flex: 0 0 auto;
-	white-space: nowrap;
-}
-
-.onp-subtitle-artist + .onp-subtitle-state {
-	margin-inline-start: var(--size-4-2);
-}
-
-.onp-subtitle-artist + .onp-subtitle-state::before {
-	content: '•' / '';
-	margin-inline-end: var(--size-4-2);
-}
-
 .onp-view-root.is-compact .onp-track-subtitle {
 	flex-direction: column;
-}
-
-.onp-view-root.is-compact .onp-subtitle-artist + .onp-subtitle-state {
-	margin-inline-start: 0;
-}
-
-.onp-view-root.is-compact .onp-subtitle-artist + .onp-subtitle-state::before {
-	content: none;
 }
 
 .onp-track-path {
